@@ -1,80 +1,540 @@
-
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jagannath AI Robot PRO</title>
-<style>
-body {
-  margin: 0;
-  font-family: Arial;
-  background: linear-gradient(135deg,#07152e,#172b50);
-  color: white;
-  text-align: center;
-}
-header {
-  padding: 20px;
-  font-size: 25px;
-  font-weight: bold;
-  color: #00e5ff;
-}
-.robot {
-  font-size: 100px;
-  margin: 35px;
-  animation: float 2s infinite alternate;
-}
-@keyframes float {
-  to {transform: translateY(-15px);}
-}
-.box {
-  margin: 20px;
-  padding: 20px;
-  background: #14294b;
-  border-radius: 20px;
-}
-input {
-  padding: 15px;
-  width: 75%;
-  border-radius: 12px;
-  border: none;
-}
-button {
-  padding: 14px 20px;
-  margin: 8px;
-  border: none;
-  border-radius: 12px;
-  background: #00cfff;
-  font-weight: bold;
-}
-#reply {color:#00ffbb;}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Kundli Pro - Personal Astrology</title>
+  <style>
+    :root {
+      --ink: #1e1a17;
+      --muted: #77716b;
+      --saffron: #ed7a32;
+      --gold: #ca8a35;
+      --cream: #fffaf2;
+      --paper: #fffdf9;
+      --line: #eee5d7;
+      --green: #2c7a61;
+      --shadow: 0 18px 50px rgba(84, 58, 31, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(237, 122, 50, .08), transparent 24rem),
+        radial-gradient(circle at 90% 20%, rgba(202, 138, 53, .08), transparent 20rem),
+        #fbf7ef;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1440px; margin: 0 auto; min-height: 100vh; }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+      background: rgba(255, 253, 249, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #fff; font-family: Georgia, serif; font-size: 25px;
+      background: linear-gradient(145deg, #f59a55, #c85f24);
+      box-shadow: 0 7px 18px rgba(218, 106, 45, .24);
+    }
+    .brand-name { font-family: Georgia, serif; font-size: 21px; font-weight: 700; }
+    .brand-name span { color: var(--saffron); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--paper); display: grid; place-items: center;
+    }
+    .profile { display: flex; align-items: center; gap: 9px; padding-left: 6px; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #f4d9bd; display: grid; place-items: center;
+      font-weight: 800; color: #9a5528;
+    }
+    .profile strong { display: block; font-size: 13px; }
+    .profile small { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+    aside {
+      min-height: calc(100vh - 76px);
+      background: rgba(255, 253, 249, .72);
+      border-right: 1px solid var(--line);
+      padding: 24px 18px;
+    }
+    nav { display: grid; gap: 6px; }
+    .nav-item {
+      width: 100%; height: 46px; border: 0; border-radius: 12px;
+      background: transparent; color: #716a63;
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 14px; text-align: left; font-weight: 700;
+    }
+    .nav-item.active { background: #fff0e4; color: #cc642e; }
+    .nav-icon { width: 20px; text-align: center; }
+    main { min-width: 0; padding: 32px 38px 48px; }
+    .topline { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+    .eyebrow { color: var(--saffron); font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 5px 0 0; font-family: Georgia, serif; font-size: 34px; }
+    .language-switch {
+      height: 40px; border: 1px solid var(--line); border-radius: 20px;
+      background: var(--paper); padding: 4px; display: flex;
+    }
+    .language-switch button {
+      border: 0; border-radius: 16px; padding: 0 12px;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+    }
+    .language-switch button.active { background: var(--ink); color: #fff; }
+    .hero {
+      position: relative; overflow: hidden;
+      min-height: 178px; border-radius: 24px;
+      background: linear-gradient(125deg, #7d2f1d 0%, #a64d28 55%, #c76835 100%);
+      color: #fff; padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "✦"; position: absolute; right: 28px; top: -42px;
+      font-size: 190px; color: rgba(255, 232, 183, .10); line-height: 1;
+    }
+    .hero .eyebrow { color: #ffd8a5; }
+    .hero h2 { font-family: Georgia, serif; font-size: 29px; margin: 7px 0 8px; }
+    .hero p { margin: 0; max-width: 570px; color: #f7dcca; font-size: 14px; line-height: 1.6; }
+    .hero button {
+      margin-top: 18px; border: 0; border-radius: 10px; height: 42px;
+      padding: 0 17px; background: #fff6e9; color: #78351f; font-weight: 800;
+    }
+    .grid {
+      display: grid; grid-template-columns: minmax(320px, 1.08fr) minmax(340px, .92fr);
+      gap: 20px; margin-top: 20px;
+    }
+    .card {
+      background: rgba(255, 253, 249, .96);
+      border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: 0 10px 34px rgba(84, 58, 31, .055);
+    }
+    .card-head {
+      height: 66px; padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .card-head h3 { margin: 0; font-family: Georgia, serif; font-size: 18px; }
+    .tabbar { display: flex; gap: 4px; background: #f7f1e8; border-radius: 10px; padding: 3px; }
+    .tabbar button {
+      border: 0; border-radius: 8px; height: 32px; padding: 0 10px;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+    }
+    .tabbar button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .chart-wrap { display: grid; place-items: center; padding: 20px; }
+    .kundli-chart {
+      width: min(390px, 100%); aspect-ratio: 1;
+      background:
+        linear-gradient(45deg, transparent calc(50% - 1px), #c7b18c 50%, transparent calc(50% + 1px)),
+        linear-gradient(-45deg, transparent calc(50% - 1px), #c7b18c 50%, transparent calc(50% + 1px));
+      border: 2px solid #a98a5c;
+      position: relative;
+      transform: rotate(0deg);
+    }
+    .chart-inner {
+      position: absolute; inset: 13.5%;
+      border: 2px solid #a98a5c;
+      transform: rotate(45deg);
+      background: rgba(255, 250, 242, .88);
+    }
+    .chart-house {
+      position: absolute; z-index: 2; width: 25%; height: 25%;
+      display: grid; place-items: center; text-align: center;
+      color: #9b7b4d; font-family: Georgia, serif; font-size: 11px;
+    }
+    .chart-house span { color: #8b3e21; font-size: 13px; font-weight: 800; display: block; margin-top: 3px; }
+    .h1 { left: 37.5%; top: 37.5%; }
+    .h2 { left: 37.5%; top: 3%; } .h3 { right: 3%; top: 14%; }
+    .h4 { right: 3%; top: 37.5%; } .h5 { right: 3%; bottom: 14%; }
+    .h6 { left: 37.5%; bottom: 3%; } .h7 { left: 3%; bottom: 14%; }
+    .h8 { left: 3%; top: 37.5%; } .h9 { left: 3%; top: 14%; }
+    .h10 { left: 15%; top: 3%; } .h11 { right: 15%; top: 3%; } .h12 { right: 15%; bottom: 3%; }
+    .chart-center {
+      position: absolute; z-index: 4; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 74px; height: 74px; border-radius: 50%;
+      background: #fffaf1; border: 1px solid #dac4a1;
+      display: grid; place-items: center;
+      color: #a66032; font-family: Georgia, serif; font-weight: 800;
+    }
+    .details { padding: 18px 22px 22px; }
+    .profile-summary {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 15px; border-bottom: 1px solid var(--line);
+    }
+    .profile-summary h2 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 22px; }
+    .profile-summary p { margin: 0; color: var(--muted); font-size: 12px; }
+    .moon-badge {
+      width: 66px; height: 66px; border-radius: 50%;
+      background: #fff2df; border: 1px solid #efcf9d;
+      display: grid; place-items: center; color: #bd6d34;
+      text-align: center; font-size: 11px; line-height: 1.2;
+    }
+    .moon-badge strong { display: block; font-size: 19px; }
+    .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
+    .fact { background: #faf7f1; border-radius: 12px; padding: 11px 12px; }
+    .fact small { display: block; color: var(--muted); margin-bottom: 4px; }
+    .fact strong { font-size: 13px; }
+    .planet-list { display: grid; gap: 8px; margin-top: 14px; }
+    .planet-row {
+      display: grid; grid-template-columns: 72px 1fr 60px; align-items: center;
+      padding: 7px 0; border-bottom: 1px dashed #ede4d7;
+      font-size: 12px;
+    }
+    .planet-row:last-child { border-bottom: 0; }
+    .planet-name { font-weight: 800; }
+    .planet-track { height: 5px; border-radius: 5px; background: #eee8dc; overflow: hidden; }
+    .planet-track i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #df8a48, #b74f2b); }
+    .planet-row em { text-align: right; font-style: normal; color: var(--muted); }
+    .lower {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;
+    }
+    .mini-card { padding: 20px 22px; }
+    .mini-card h3 { margin: 0 0 14px; font-family: Georgia, serif; font-size: 17px; }
+    .dasha { display: flex; align-items: center; gap: 10px; }
+    .dasha-main {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: linear-gradient(145deg, #e68c4e, #b94f27); color: #fff;
+      display: grid; place-items: center; font-family: Georgia, serif; font-size: 20px;
+    }
+    .dasha strong { display: block; }
+    .dasha small { color: var(--muted); }
+    .prediction { color: #625d57; font-size: 13px; line-height: 1.65; margin: 0; }
+    .insight {
+      display: flex; gap: 10px; align-items: flex-start;
+      border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;
+      color: var(--green); font-size: 12px; font-weight: 800;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(45, 34, 25, .38); backdrop-filter: blur(8px);
+      display: none; place-items: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(760px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+      border-radius: 24px; background: var(--paper);
+      box-shadow: 0 30px 80px rgba(53, 36, 20, .25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px 16px; }
+    .modal-head h2 { margin: 0; font-family: Georgia, serif; }
+    .close { border: 0; background: #f5efe5; width: 38px; height: 38px; border-radius: 50%; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 8px 24px 24px; }
+    label { color: #625a53; font-size: 12px; font-weight: 800; }
+    input, select {
+      width: 100%; height: 48px; margin-top: 7px;
+      border: 1px solid #e5dac8; border-radius: 11px;
+      background: #fff; color: var(--ink); padding: 0 13px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--saffron); box-shadow: 0 0 0 3px rgba(237,122,50,.10); }
+    .full { grid-column: 1 / -1; }
+    .generate {
+      grid-column: 1 / -1; height: 50px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #e98143, #bd562b); color: #fff;
+      font-weight: 900; margin-top: 4px;
+    }
+    .disclaimer { grid-column: 1/-1; color: var(--muted); font-size: 11px; text-align: center; margin: 0; }
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 82px minmax(0, 1fr); }
+      aside { padding: 24px 12px; }
+      .nav-item { justify-content: center; padding: 0; }
+      .nav-item span:last-child { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .details { max-width: 700px; width: 100%; margin: auto; }
+    }
+    @media (max-width: 760px) {
+      header { height: 68px; padding: 0 16px; }
+      .profile div:last-child { display: none; }
+      .layout { display: block; }
+      aside {
+        min-height: 64px; height: 64px; position: fixed; z-index: 30;
+        bottom: 0; left: 0; right: 0; border-right: 0; border-top: 1px solid var(--line);
+        padding: 8px 10px; background: rgba(255,253,249,.96);
+      }
+      nav { grid-template-columns: repeat(5, 1fr); }
+      .nav-item { height: 48px; }
+      main { padding: 22px 14px 88px; }
+      .topline { align-items: center; }
+      h1 { font-size: 27px; }
+      .language-switch button { padding: 0 8px; }
+      .hero { min-height: 188px; padding: 24px 22px; }
+      .hero h2 { font-size: 24px; }
+      .grid, .lower { grid-template-columns: 1fr; }
+      .lower { gap: 12px; }
+      .card-head { height: auto; min-height: 66px; padding: 12px 16px; }
+      .chart-wrap { padding: 14px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .full, .generate, .disclaimer { grid-column: 1; }
+      .modal { max-height: calc(100vh - 24px); }
+    }
+  </style>
 </head>
 <body>
-<header>🤖 JAGANNATH AI ROBOT PRO</header>
-<div class="robot">🤖</div>
-<div class="box">
-<h2>नमस्कार! मी जगन्नाथ AI Robot</h2>
-<p>मी तुमचा स्मार्ट AI सहाय्यक आहे.</p>
-<input id="question" placeholder="तुमचा प्रश्न लिहा...">
-<br>
-<button onclick="askAI()">SEND</button>
-<button onclick="speak()">🔊 बोलून दाखवा</button>
-<h3 id="reply">मी तुमच्या प्रश्नाची वाट पाहत आहे.</h3>
-</div>
-<script>
-function askAI(){
- let q=document.getElementById("question").value;
- document.getElementById("reply").innerText =
- q ? "नमस्कार! तुमचा प्रश्न मिळाला: "+q :
- "कृपया प्रश्न लिहा.";
-}
-function speak(){
- let t=document.getElementById("reply").innerText;
- let s=new SpeechSynthesisUtterance(t);
- s.lang="mr-IN";
- speechSynthesis.speak(s);
-}
-</script>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">ॐ</div>
+        <div class="brand-name">Kundli <span>Pro</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" aria-label="Notifications">♢</button>
+        <div class="profile">
+          <div class="avatar" id="avatar">AR</div>
+          <div><strong id="headerName">Aarav</strong><small>Free account</small></div>
+        </div>
+      </div>
+    </header>
+    <div class="layout">
+      <aside>
+        <nav>
+          <button class="nav-item active"><span class="nav-icon">◫</span><span>Dashboard</span></button>
+          <button class="nav-item"><span class="nav-icon">◎</span><span>My Kundli</span></button>
+          <button class="nav-item"><span class="nav-icon">☾</span><span>Predictions</span></button>
+          <button class="nav-item"><span class="nav-icon">⌁</span><span>Compatibility</span></button>
+          <button class="nav-item"><span class="nav-icon">⚙</span><span>Settings</span></button>
+        </nav>
+      </aside>
+      <main>
+        <div class="topline">
+          <div>
+            <div class="eyebrow" data-i18n="welcome">Welcome back</div>
+            <h1 data-i18n="dashboard">Your Dashboard</h1>
+          </div>
+          <div class="language-switch" aria-label="Language">
+            <button class="active" data-lang="en">EN</button>
+            <button data-lang="hi">हि</button>
+            <button data-lang="mr">मर</button>
+          </div>
+        </div>
+
+        <section class="hero">
+          <div class="eyebrow" data-i18n="daily">Daily cosmic insight</div>
+          <h2 data-i18n="heroTitle">A meaningful day begins with clarity</h2>
+          <p data-i18n="heroText">Explore your planetary influences and receive a thoughtful daily perspective.</p>
+          <button id="openForm" data-i18n="generate">Generate my Kundli</button>
+        </section>
+
+        <section class="grid">
+          <article class="card">
+            <div class="card-head">
+              <h3 data-i18n="birthChart">Birth Chart</h3>
+              <div class="tabbar">
+                <button class="active" data-chart="north">North</button>
+                <button data-chart="south">South</button>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <div class="kundli-chart" id="chart">
+                <div class="chart-inner"></div>
+                <div class="chart-house h1">Lagna<span id="lagnaPlanet">Asc</span></div>
+                <div class="chart-house h2">2<span>Venus</span></div>
+                <div class="chart-house h3">3<span>Moon</span></div>
+                <div class="chart-house h4">4<span>Mars</span></div>
+                <div class="chart-house h5">5<span>Jupiter</span></div>
+                <div class="chart-house h6">6<span></span></div>
+                <div class="chart-house h7">7<span>Saturn</span></div>
+                <div class="chart-house h8">8<span>Rahu</span></div>
+                <div class="chart-house h9">9<span>Sun</span></div>
+                <div class="chart-house h10">10<span>Mercury</span></div>
+                <div class="chart-house h11">11<span></span></div>
+                <div class="chart-house h12">12<span>Ketu</span></div>
+                <div class="chart-center">Kundli</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3 data-i18n="profile">Personal Profile</h3>
+              <div class="tabbar"><button class="active">Vedic</button></div>
+            </div>
+            <div class="details">
+              <div class="profile-summary">
+                <div>
+                  <h2 id="profileName">Aarav Sharma</h2>
+                  <p id="profileMeta">Pune • 24 Jun 1997 • 10:30 AM</p>
+                </div>
+                <div class="moon-badge"><div><strong id="moonSign">मि</strong><span>Moon</span></div></div>
+              </div>
+              <div class="facts">
+                <div class="fact"><small data-i18n="sunSign">Sun sign</small><strong id="sunSign">Gemini</strong></div>
+                <div class="fact"><small data-i18n="ascendant">Ascendant</small><strong id="ascSign">Leo</strong></div>
+                <div class="fact"><small data-i18n="nakshatra">Nakshatra</small><strong id="nakshatra">Magha</strong></div>
+                <div class="fact"><small data-i18n="guna">Guna</small><strong>26 / 36</strong></div>
+              </div>
+              <div class="planet-list">
+                <div class="planet-row"><div class="planet-name">Sun</div><div class="planet-track"><i style="width:82%"></i></div><em id="sunHouse">5th</em></div>
+                <div class="planet-row"><div class="planet-name">Moon</div><div class="planet-track"><i style="width:68%"></i></div><em id="moonHouse">10th</em></div>
+                <div class="planet-row"><div class="planet-name">Mars</div><div class="planet-track"><i style="width:74%"></i></div><em id="marsHouse">3rd</em></div>
+                <div class="planet-row"><div class="planet-name">Jupiter</div><div class="planet-track"><i style="width:88%"></i></div><em id="jupiterHouse">9th</em></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="lower">
+          <article class="card mini-card">
+            <h3 data-i18n="currentDasha">Current Dasha</h3>
+            <div class="dasha">
+              <div class="dasha-main" id="dashaSymbol">Ve</div>
+              <div><strong id="dashaName">Venus Mahadasha</strong><small id="dashaDates">2023 – 2043</small></div>
+            </div>
+          </article>
+          <article class="card mini-card">
+            <h3 data-i18n="cosmicGuide">Cosmic Guidance</h3>
+            <p class="prediction" id="guidance">Creative energy is strengthened today. Share ideas with confidence and keep decisions grounded in practical priorities.</p>
+            <div class="insight"><span>✦</span><span data-i18n="bestTime">Best focus time: 10 AM – 1 PM</span></div>
+          </article>
+          <article class="card mini-card">
+            <h3 data-i18n="thisWeek">This Week</h3>
+            <div class="dasha">
+              <div class="dasha-main" style="background:linear-gradient(145deg,#76a98d,#2c7a61)">84</div>
+              <div><strong data-i18n="positive">Positive energy</strong><small data-i18n="steady">Steady progress</small></div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <form class="modal" id="kundliForm">
+      <div class="modal-head">
+        <div><div class="eyebrow" data-i18n="yourDetails">Your details</div><h2 id="formTitle" data-i18n="createKundli">Create your Kundli</h2></div>
+        <button type="button" class="close" id="closeModal" aria-label="Close">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Full name<input id="name" name="name" placeholder="Enter full name" value="Aarav Sharma" required></label>
+        <label>Date of birth<input id="birthDate" name="birthDate" type="date" value="1997-06-24" required></label>
+        <label>Time of birth<input id="birthTime" name="birthTime" type="time" value="10:30" required></label>
+        <label>Place of birth<select id="birthPlace" name="birthPlace"><option>Pune, India</option><option>Mumbai, India</option><option>Delhi, India</option><option>Nashik, India</option><option>Other</option></select></label>
+        <label class="full">Gender<select id="gender" name="gender"><option>Prefer not to say</option><option>Female</option><option>Male</option></select></label>
+        <button class="generate" type="submit" data-i18n="generate">Generate Kundli</button>
+        <p class="disclaimer">Demo experience • Illustrative chart and guidance only</p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        welcome: "Welcome back", dashboard: "Your Dashboard", daily: "Daily cosmic insight",
+        heroTitle: "A meaningful day begins with clarity",
+        heroText: "Explore your planetary influences and receive a thoughtful daily perspective.",
+        generate: "Generate my Kundli", birthChart: "Birth Chart", profile: "Personal Profile",
+        sunSign: "Sun sign", ascendant: "Ascendant", nakshatra: "Nakshatra", guna: "Guna",
+        currentDasha: "Current Dasha", cosmicGuide: "Cosmic Guidance", thisWeek: "This Week",
+        bestTime: "Best focus time: 10 AM – 1 PM", positive: "Positive energy", steady: "Steady progress",
+        yourDetails: "Your details", createKundli: "Create your Kundli"
+      },
+      hi: {
+        welcome: "नमस्कार", dashboard: "आपका डैशबॉर्ड", daily: "आज का ब्रह्मांडीय संकेत",
+        heroTitle: "साफ़ सोच से शुरू हो अच्छा दिन",
+        heroText: "अपनी ग्रह स्थितियों को समझें और दिन के लिए सकारात्मक मार्गदर्शन पाएं।",
+        generate: "मेरी कुंडली बनाएं", birthChart: "जन्म कुंडली", profile: "व्यक्तिगत विवरण",
+        sunSign: "सूर्य राशि", ascendant: "लग्न", nakshatra: "नक्षत्र", guna: "गुण",
+        currentDasha: "वर्तमान दशा", cosmicGuide: "ब्रह्मांडीय मार्गदर्शन", thisWeek: "इस सप्ताह",
+        bestTime: "सबसे अच्छा समय: सुबह 10 – दोपहर 1", positive: "सकारात्मक ऊर्जा", steady: "स्थिर प्रगति",
+        yourDetails: "आपका विवरण", createKundli: "अपनी कुंडली बनाएं"
+      },
+      mr: {
+        welcome: "नमस्कार", dashboard: "तुमचा डॅशबोर्ड", daily: "आजचा ब्रह्मांडीय संकेत",
+        heroTitle: "स्पष्टता मिळूनच चांगला दिवस सुरू होतो",
+        heroText: "तुमच्या ग्रह स्थितींचा अर्थ जाणून घ्या आणि आजासाठी मार्गदर्शन मिळवा.",
+        generate: "माझी कुंडली तयार करा", birthChart: "जन्म कुंडली", profile: "वैयक्तिक माहिती",
+        sunSign: "सूर्य राशी", ascendant: "लग्न", nakshatra: "नक्षत्र", guna: "गुण",
+        currentDasha: "सद्य दशा", cosmicGuide: "ब्रह्मांडीय मार्गदर्शन", thisWeek: "या आठवड्यात",
+        bestTime: "उत्तम लक्ष-केंद्रित वेळ: सकाळी 10 – दुपारी 1", positive: "सकारात्मक ऊर्जा", steady: "स्थिर प्रगती",
+        yourDetails: "तुमची माहिती", createKundli: "तुमची कुंडली तयार करा"
+      }
+    };
+    const modal = document.getElementById("modal");
+    document.getElementById("openForm").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", event => { if (event.target === modal) modal.classList.remove("open"); });
+
+    document.querySelectorAll(".language-switch button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".language-switch button").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        const lang = button.dataset.lang;
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i18n]").forEach(node => {
+          const key = node.dataset.i18n;
+          if (translations[lang][key]) node.textContent = translations[lang][key];
+        });
+      });
+    });
+
+    document.querySelectorAll(".tabbar button").forEach(button => {
+      button.addEventListener("click", () => {
+        const siblings = button.parentElement.querySelectorAll("button");
+        siblings.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        if (button.dataset.chart) {
+          document.getElementById("chart").style.transform = button.dataset.chart === "south" ? "rotate(45deg) scale(.92)" : "none";
+          document.querySelectorAll(".chart-house, .chart-center").forEach(node => {
+            node.style.transform = button.dataset.chart === "south" ? "rotate(-45deg)" : "";
+          });
+        }
+      });
+    });
+
+    const sunSigns = ["Capricorn","Aquarius","Pisces","Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius"];
+    const moonSymbols = ["मि","मि","क","सिं","क","क","क","क"];
+    const nakshatras = ["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni"];
+
+    document.getElementById("kundliForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const dateValue = document.getElementById("birthDate").value;
+      const timeValue = document.getElementById("birthTime").value;
+      const place = document.getElementById("birthPlace").value;
+      if (!name || !dateValue || !timeValue) return;
+      const date = new Date(dateValue + "T12:00:00");
+      const month = date.getMonth();
+      const daySeed = date.getDate();
+      const signIndex = ((month + (daySeed >= 21 ? 1 : 0)) % 12);
+      const parts = name.split(" ");
+      const initials = (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+      const sun = sunSigns[signIndex];
+      const asc = sunSigns[(signIndex + 2) % 12];
+      document.getElementById("profileName").textContent = name;
+      document.getElementById("headerName").textContent = parts[0];
+      document.getElementById("avatar").textContent = initials;
+      document.getElementById("profileMeta").textContent = `${place} • ${date.toLocaleDateString("en-US",{day:"2-digit",month:"short",year:"numeric"})} • ${timeValue}`;
+      document.getElementById("sunSign").textContent = sun;
+      document.getElementById("ascSign").textContent = asc;
+      document.getElementById("lagnaPlanet").textContent = asc.slice(0,3);
+      document.getElementById("nakshatra").textContent = nakshatras[daySeed % nakshatras.length];
+      document.getElementById("moonSign").textContent = moonSymbols[daySeed % moonSymbols.length];
+      document.getElementById("sunHouse").textContent = `${((daySeed % 12) + 1)}th`;
+      document.getElementById("moonHouse").textContent = `${((month + 3) % 12) + 1}th`;
+      document.getElementById("marsHouse").textContent = `${((daySeed + 1) % 12) + 1}rd`;
+      document.getElementById("jupiterHouse").textContent = `${((month + 8) % 12) + 1}th`;
+      const dashaNames = ["Venus","Jupiter","Mercury","Sun","Moon","Mars","Rahu","Saturn"];
+      const dasha = dashaNames[daySeed % dashaNames.length];
+      document.getElementById("dashaSymbol").textContent = dasha.slice(0,2);
+      document.getElementById("dashaName").textContent = `${dasha} Mahadasha`;
+      document.getElementById("dashaDates").textContent = `${date.getFullYear()} – ${date.getFullYear() + 16}`;
+      modal.classList.remove("open");
+      document.querySelector("main").scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
 </body>
 </html>
